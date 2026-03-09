@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>廃墟脱出ゲーム</title>
+<style>
+body { margin:0; overflow:hidden; }
+#gameArea {
+  width:800px; height:600px;
+  margin:auto; background:url('https://i.imgur.com/3ZQj3iT.jpg') no-repeat center center;
+  background-size: cover; position:relative;
+  border:2px solid #333;
+}
+#player {
+  width:50px; height:50px;
+  position:absolute;
+  top:500px; left:375px;
+  background:red;
+}
+#exit {
+  width:60px; height:60px;
+  position:absolute;
+  top:50px; left:370px;
+  background:green;
+}
+#timer {
+  position:absolute; top:10px; left:10px; color:white; font-size:24px;
+}
+</style>
+</head>
+<body>
+
+<div id="timer">03:00</div>
+<div id="gameArea">
+  <div id="player"></div>
+  <div id="exit"></div>
+</div>
+
+<script>
+let player = document.getElementById('player');
+let exit = document.getElementById('exit');
+let area = document.getElementById('gameArea');
+let timerElem = document.getElementById('timer');
+let time = 180;
+let timerInterval = setInterval(() => {
+  let min = Math.floor(time/60).toString().padStart(2,'0');
+  let sec = (time%60).toString().padStart(2,'0');
+  timerElem.textContent = `${min}:${sec}`;
+  if(time<=0){ clearInterval(timerInterval); alert("GAME OVER"); location.reload(); }
+  time--;
+}, 1000);
+
+// 矢印キーで移動
+let speed = 10;
+document.addEventListener('keydown', (e)=>{
+  let top = player.offsetTop;
+  let left = player.offsetLeft;
+  if(e.key === "ArrowUp") player.style.top = Math.max(top-speed,0)+'px';
+  if(e.key === "ArrowDown") player.style.top = Math.min(top+speed,area.clientHeight-50)+'px';
+  if(e.key === "ArrowLeft") player.style.left = Math.max(left-speed,0)+'px';
+  if(e.key === "ArrowRight") player.style.left = Math.min(left+speed,area.clientWidth-50)+'px';
+
+  // 出口到達判定
+  let px = player.offsetLeft, py = player.offsetTop;
+  let ex = exit.offsetLeft, ey = exit.offsetTop;
+  if(Math.abs(px-ex)<50 && Math.abs(py-ey)<50){
+    clearInterval(timerInterval);
+    alert("脱出成功！雨降る街に出ました");
+    location.reload();
+  }
+});
+</script>
+
+</body>
+</html>
